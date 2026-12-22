@@ -281,48 +281,81 @@ function buildPdfTableData(team) {
   return { rows: rows, footer: footer, totalPts: totals.pts };
 }
 function exportPDF() {
-  if (!window.jspdf) {
-    alert('PDF library failed to load. Check your internet connection or school filter.');
-    return;
-  }
+    // 1. Handle both standard UMD (window.jspdf.jsPDF) and legacy (window.jsPDF) globals
+    const jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+    
+    if (!jsPDF) {
+        alert('PDF library failed to load. Check your internet connection or school filter.');
+        return;
+    }
 
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'landscape' });
-  const homeData = buildPdfTableData('home');
-  const awayData = buildPdfTableData('away');
-  const today = new Date().toLocaleDateString();
+    try {
+        const doc = new jsPDF({ orientation: 'landscape' });
 
-  doc.setFontSize(18);
-  doc.text(gameData.homeName + ' (' + homeData.totalPts + ')  vs.  ' + gameData.awayName + ' (' + awayData.totalPts + ')', 14, 18);
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  doc.text('Official Game Box Score  •  ' + today, 14, 24);
-  doc.setTextColor(0);
+        // 2. Ensure autoTable is attached if the plugin loaded before/separately from jsPDF
+        if (typeof doc.autoTable !== 'function') {
+            if (window.jspdf && typeof window.jspdf.applyPlugin === 'function') {
+                window.jspdf.applyPlugin(jsPDF);
+            } else {
+                alert('PDF Table plugin (jspdf-autotable) failed to load.');
+                return;
+            }
+        }
 
-  const head = [['Player', 'PTS', 'FG', '3PT', 'FT', 'ORB', 'DRB', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF']];
+        // 3. Safely check that helper functions and data exist
+        if (typeof buildPdfTableData !== 'function' || typeof gameData === 'undefined') {
+            console.error('Missing buildPdfTableData function or gameData object.');
+            return;
+        }
 
-  doc.setFontSize(13);
-  doc.text(gameData.homeName + ' Box Score', 14, 34);
-  doc.autoTable({
-    startY: 37,
-    head: head,
-    body: homeData.rows,
-    foot: homeData.footer,
-    theme: 'grid'
-  });
+        const homeData = buildPdfTableData('home');
+        const awayData = buildPdfTableData('away');
+        const today = new Date().toLocaleDateString();
 
-  const nextY = doc.lastAutoTable.finalY + 12;
-  doc.setFontSize(13);
-  doc.text(gameData.awayName + ' Box Score', 14, nextY);
-  doc.autoTable({
-    startY: nextY + 3,
-    head: head,
-    body: awayData.rows,
-    foot: awayData.footer,
-    theme: 'grid'
-  });
+        const homeName = gameData.homeName || 'Home';
+        const awayName = gameData.awayName || 'Away';
 
-  doc.save(gameData.homeName + '_vs_' + gameData.awayName + '_BoxScore.pdf');
+        doc.setFontSize(18);
+        doc.text(`${homeName} (${homeData.totalPts}) vs. ${awayName} (${awayData.totalPts})`, 14, 18);
+        
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text(`Official Game Box Score • ${today}`, 14, 24);
+        doc.setTextColor(0);
+
+        const head = [['Player', 'PTS', 'FG', '3PT', 'FT', 'ORB', 'DRB', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF']];
+
+        // Home Table
+        doc.setFontSize(13);
+        doc.text(`${homeName} Box Score`, 14, 34);
+        doc.autoTable({ 
+            startY: 37, 
+            head: head, 
+            body: homeData.rows, 
+            foot: homeData.footer, 
+            theme: 'grid' 
+        });
+
+        // Away Table (safely fallback if lastAutoTable isn't populated)
+        const nextY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 100) + 12;
+        doc.setFontSize(13);
+        doc.text(`${awayName} Box Score`, 14, nextY);
+        doc.autoTable({ 
+            startY: nextY + 3, 
+            head: head, 
+            body: awayData.rows, 
+            foot: awayData.footer, 
+            theme: 'grid' 
+        });
+
+        // 4. Clean filename to prevent OS download blocks from special characters
+        const safeFilename = `${homeName}_vs_${awayName}_BoxScore.pdf`.replace(/[^a-z0-9_\-\.]/gi, '_');
+        doc.save(safeFilename);
+
+    } catch (error) {
+        console.error('PDF Export Error:', error);
+        alert('Error generating PDF: ' + error.message);
+    }
 }
 
 
