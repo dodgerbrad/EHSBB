@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Basketball Stat Keeper</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- jsPDF & AutoTable for PDF Report Export -->
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="card">
+    <h2>🏀 Game Setup &amp; Rosters</h2>
+    <p class="subtitle">Enter jersey number and player name.</p>
+    <div class="grid-2">
+      <div>
+        <label for="home-name-input">Home Team Name</label>
+        <input type="text" id="home-name-input" value="Home">
+        <label>Home Roster</label>
+        <div id="home-roster-list"></div>
+        <button type="button" id="add-home-player-btn" class="btn-add">+ Add Home Player</button>
+      </div>
+      <div>
+        <label for="away-name-input">Away Team Name</label>
+        <input type="text" id="away-name-input" value="Away">
+        <label>Away Roster</label>
+        <div id="away-roster-list"></div>
+        <button type="button" id="add-away-player-btn" class="btn-add">+ Add Away Player</button>
+      </div>
+    </div>
+    <button id="start-btn" class="btn-primary">Start Game</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div>
+        <h3 id="home-title">HOME</h3>
+        <div id="home-score" class="score-num">0</div>
+      </div>
+      <div class="scoreboard-actions">
+        <button id="undo-btn" class="btn-undo">↩ Undo</button>
+        <button id="export-btn" class="btn-export">⬇ Export PDF</button>
+      </div>
+      <div>
+        <h3 id="away-title">AWAY</h3>
+        <div id="away-score" class="score-num">0</div>
+      </div>
+    </div>
+
+    <!-- Stat Buttons -->
+    <div class="card">
+      <h3>Record Play</h3>
+      <div id="stat-pad" class="stat-pad"></div>
+    </div>
+
+    <!-- Play-by-Play Log -->
+    <div class="card">
+      <h3>Play-by-Play</h3>
+      <div id="play-log" class="log-box"></div>
+    </div>
+
+    <!-- Two Separate Team Box Scores -->
+    <div class="card" style="overflow-x: auto;">
+      <h3 id="home-box-title">Home Box Score</h3>
+      <div id="home-box-score"></div>
+    </div>
+
+    <div class="card" style="overflow-x: auto;">
+      <h3 id="away-box-title">Away Box Score</h3>
+      <div id="away-box-score"></div>
+    </div>
+  </div>
+
+  <!-- PLAYER PICKER MODAL -->
+  <div id="player-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="modal-action-title" class="modal-title">Who got: ?</h3>
+      <div class="grid-2">
+        <div>
+          <h4 id="modal-home-title">Home</h4>
+          <div id="modal-home-list"></div>
+        </div>
+        <div>
+          <h4 id="modal-away-title">Away</h4>
+          <div id="modal-away-list"></div>
+        </div>
+      </div>
+      <button id="cancel-modal-btn" class="btn-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
